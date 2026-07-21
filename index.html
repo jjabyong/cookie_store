@@ -1,17 +1,1320 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>달콤공방 | 매일 굽는 따뜻한 수제 쿠키</title>
-    <!-- Google Fonts -->
+    <title>달콤공방 | 정성을 담아 굽는 따뜻한 수제 쿠키 전문점</title>
+    
+    <!-- Google Fonts 페어링: 세련되고 감성적인 명조체와 고딕체 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS Play CDN (빌드가 필요 없이 즉시 고성능 스타일 적용) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['Noto Serif KR', 'Georgia', 'serif'],
+              sans: ['Noto Sans KR', 'sans-serif'],
+              display: ['Playfair Display', 'serif'],
+            },
+            colors: {
+              brand: {
+                50: '#FAF6F0',
+                100: '#F3EAE0',
+                200: '#EEDBC5',
+                300: '#D5BFA6',
+                400: '#B69A7E',
+                500: '#8C6239', // 메인 브라운
+                600: '#754F2E',
+                700: '#5C3E21',
+                800: '#4A3423', // 진한 초코 브라운
+                900: '#2F1E12',
+              }
+            },
+            animation: {
+              'bounce-slow': 'bounce 3s infinite',
+              'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
+            },
+            keyframes: {
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style type="text/css">
+      /* 세련된 무드를 극대화하기 위한 추가 글로벌 스타일 */
+      body {
+        font-family: 'Noto Sans KR', sans-serif;
+      }
+      .font-serif-kr {
+        font-family: 'Noto Serif KR', serif;
+      }
+      .font-display {
+        font-family: 'Playfair Display', serif;
+      }
+      /* 부드러운 호버 트랜지션 효과 일괄 적용 */
+      .smooth-transition {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    </style>
   </head>
-  <body class="bg-[#FAF6F0] text-[#4A3423] antialiased">
-    <div id="root"></div>
+  <body class="bg-[#FAF6F0] text-brand-800 antialiased selection:bg-brand-200 selection:text-brand-900">
+    
+    <!-- Vite 호환용 마운트 요소 (비어 있음, 브라우저 직접 로드 및 Vite 모두 에러 없음) -->
+    <div id="root" class="hidden"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- 1. GNB 헤더 영역 -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-brand-50/90 border-b border-brand-200/60 smooth-transition">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <!-- 로고 및 브랜드 이름 -->
+        <a href="#" class="flex items-center space-x-2.5 group">
+          <div class="p-2.5 bg-brand-500 rounded-xl text-white group-hover:scale-110 smooth-transition shadow-md">
+            <i data-lucide="cookie" class="h-6 w-6"></i>
+          </div>
+          <div class="text-left">
+            <span class="font-serif-kr font-bold text-2xl tracking-wider text-brand-800 smooth-transition group-hover:text-brand-500">
+              달콤공방
+            </span>
+            <span class="hidden sm:block text-[10px] text-brand-400 font-medium tracking-tight leading-none">매일 아침 굽는 수제 쿠키</span>
+          </div>
+        </a>
+
+        <!-- 데스크톱 네비게이션 메뉴 -->
+        <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
+          <a href="#about" class="hover:text-brand-500 smooth-transition">공방 소개</a>
+          <a href="#products" class="hover:text-brand-500 smooth-transition">대표 쿠키</a>
+          <a href="#estimator" class="hover:text-brand-500 smooth-transition flex items-center gap-1.5">
+            <span>실시간 계산서</span>
+            <span id="nav-cart-badge" class="hidden bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+          </a>
+          <a href="#faq" class="hover:text-brand-500 smooth-transition">자주 묻는 질문</a>
+          <a href="#location" class="hover:text-brand-500 smooth-transition">오시는 길</a>
+        </nav>
+
+        <!-- CTA 및 주문바로가기 헤더 우측 -->
+        <div class="flex items-center space-x-4">
+          <a 
+            href="#estimator" 
+            class="flex items-center gap-2 px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-full text-xs sm:text-sm font-semibold smooth-transition hover:shadow-lg transform active:scale-95"
+          >
+            <i data-lucide="shopping-cart" class="h-4 w-4"></i>
+            <span>주문하기</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 영웅(Hero) 섹션 -->
+    <section class="relative overflow-hidden py-16 sm:py-24 border-b border-brand-200">
+      <!-- 배경 장식 엘리먼트 -->
+      <div class="absolute top-1/2 left-0 w-72 h-72 bg-brand-500/5 rounded-full filter blur-3xl -z-10 transform -translate-y-1/2"></div>
+      <div class="absolute bottom-0 right-10 w-96 h-96 bg-brand-200/30 rounded-full filter blur-3xl -z-10"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          
+          <!-- 좌측 칼럼: 한 줄 소개 및 카피라이트 -->
+          <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-200/50 rounded-full text-brand-700 text-xs font-semibold tracking-wider">
+              <i data-lucide="sparkles" class="h-3.5 w-3.5 text-brand-500"></i>
+              <span>100% 천연 버터와 최고급 초콜릿으로 가득 채운 한 입</span>
+            </div>
+            
+            <div class="space-y-4">
+              <h1 class="font-serif-kr text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-brand-800 leading-[1.2] sm:leading-[1.15]">
+                매일 아침 구워내는<br />
+                <span class="text-brand-500 relative inline-block">
+                  쫀득하고 달콤한
+                  <span class="absolute left-0 bottom-1.5 w-full h-2.5 bg-brand-200 -z-10 rounded"></span>
+                </span> 수제 쿠키
+              </h1>
+              <p class="text-base sm:text-lg text-brand-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                당일 생산, 당일 판매를 원칙으로 정직하게 굽는 달콤공방입니다.<br />
+                방부제나 보존제 없이 유기농 밀가루와 최상의 프리미엄 초콜릿을 가득 품어<br />
+                풍부한 바디감과 부드러운 단맛의 조화로운 미식을 선사합니다.
+              </p>
+            </div>
+
+            <!-- 핵심 특장점 뱃지 그리드 -->
+            <div class="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 pt-2">
+              <div class="bg-brand-50 p-4 rounded-2xl border border-brand-200/50 text-center shadow-sm">
+                <span class="block text-xl font-bold text-brand-500 mb-1">100%</span>
+                <span class="text-xs text-brand-600 font-medium">수제 정성</span>
+              </div>
+              <div class="bg-brand-50 p-4 rounded-2xl border border-brand-200/50 text-center shadow-sm">
+                <span class="block text-xl font-bold text-brand-500 mb-1">매일</span>
+                <span class="text-xs text-brand-600 font-medium">아침 베이킹</span>
+              </div>
+              <div class="bg-brand-50 p-4 rounded-2xl border border-brand-200/50 text-center shadow-sm">
+                <span class="block text-xl font-bold text-brand-500 mb-1">무방부제</span>
+                <span class="text-xs text-brand-600 font-medium">안심 재료</span>
+              </div>
+            </div>
+
+            <!-- 대형 버튼 그룹 -->
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <a 
+                href="#products"
+                class="w-full sm:w-auto px-8 py-4 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-md smooth-transition hover:shadow-xl transform active:scale-95 text-center"
+              >
+                쿠키 대표 메뉴 보기
+              </a>
+              <a 
+                href="#estimator"
+                class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-brand-50 text-brand-500 border-2 border-brand-500 font-bold rounded-2xl shadow-sm smooth-transition hover:border-brand-600 hover:text-brand-600 text-center"
+              >
+                실시간 간편 주문하기
+              </a>
+            </div>
+          </div>
+
+          <!-- 우측 칼럼: 비주얼 콜라주 및 모바일 매장 프레임 -->
+          <div class="lg:col-span-5 relative flex justify-center">
+            <div class="relative w-full max-w-[420px] aspect-square rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white group">
+              <img 
+                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=600&h=600" 
+                alt="달콤공방 수제 쿠키 굽는 아늑한 작업 공간" 
+                class="w-full h-full object-cover smooth-transition group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-brand-800/80 via-transparent to-transparent"></div>
+              <div class="absolute bottom-6 left-6 right-6 text-white text-left">
+                <div class="flex items-center gap-1.5 text-xs text-brand-200 font-semibold mb-1">
+                  <i data-lucide="heart" class="h-3.5 w-3.5 fill-brand-200"></i>
+                  <span>오늘 하루도 달콤하게</span>
+                </div>
+                <h3 class="font-serif-kr font-bold text-xl sm:text-2xl">달콤공방 베이크 하우스</h3>
+                <p class="text-xs text-brand-100 mt-1 font-light">매일 오전 11시, 향긋한 오븐 냄새와 함께 문을 엽니다.</p>
+              </div>
+            </div>
+            
+            <!-- 오버레이 행운의 뱃지 -->
+            <div class="absolute -top-4 -right-4 bg-white p-3.5 rounded-2xl shadow-xl border border-brand-200/50 flex items-center gap-3 animate-bounce-slow">
+              <div class="p-2 bg-brand-50 rounded-lg text-brand-500">
+                <i data-lucide="cookie" class="h-6 w-6"></i>
+              </div>
+              <div class="text-left">
+                <span class="block text-[10px] text-stone-400 font-medium leading-none">당일 생산 수량</span>
+                <span class="text-sm font-bold text-brand-500">조기 소진 시 마감</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 공방 소개 (Brand Value) -->
+    <section id="about" class="py-20 bg-white border-b border-brand-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="max-w-2xl mx-auto space-y-3 mb-16">
+          <span class="text-brand-500 font-bold text-sm tracking-widest uppercase">DALKOM GONGBANG VALUES</span>
+          <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-brand-800">
+            달콤공방 수제 쿠키가 유독 특별하고 맛있는 이유
+          </h2>
+          <div class="w-12 h-1 bg-brand-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <!-- 특장점 1 -->
+          <div class="p-8 bg-brand-50 rounded-[2.5rem] border border-brand-200/40 smooth-transition hover:shadow-lg group text-center space-y-4">
+            <div class="w-16 h-16 bg-white text-brand-500 rounded-2xl mx-auto flex items-center justify-center shadow-md group-hover:scale-110 smooth-transition">
+              <i data-lucide="sparkles" class="h-8 w-8"></i>
+            </div>
+            <h3 class="font-serif-kr font-bold text-xl text-brand-800">프리미엄 최고급 원재료</h3>
+            <p class="text-sm text-brand-600 leading-relaxed font-light">
+              가공 버터나 값싼 식물성 유지가 아닌, 100% 천연 프랑스산 엘르앤비르 버터와 뉴질랜드산 앵커 버터를 배합하여 차원이 다른 진한 고소함과 묵직한 오븐 향을 선사합니다.
+            </p>
+          </div>
+
+          <!-- 특장점 2 -->
+          <div class="p-8 bg-brand-50 rounded-[2.5rem] border border-brand-200/40 smooth-transition hover:shadow-lg group text-center space-y-4">
+            <div class="w-16 h-16 bg-white text-brand-500 rounded-2xl mx-auto flex items-center justify-center shadow-md group-hover:scale-110 smooth-transition">
+              <i data-lucide="clock" class="h-8 w-8"></i>
+            </div>
+            <h3 class="font-serif-kr font-bold text-xl text-brand-800">24시간 저온 숙성의 깊이</h3>
+            <p class="text-sm text-brand-600 leading-relaxed font-light">
+              반죽 기계에서 바로 꺼내 구워 딱딱한 쿠키가 아닙니다. 24시간 동안 정성스럽게 저온 냉장 숙성을 거치며 원재료가 완벽히 결합되어, 놀라운 밀도와 기분 좋은 쫀득함을 자랑합니다.
+            </p>
+          </div>
+
+          <!-- 특장점 3 -->
+          <div class="p-8 bg-brand-50 rounded-[2.5rem] border border-brand-200/40 smooth-transition hover:shadow-lg group text-center space-y-4">
+            <div class="w-16 h-16 bg-white text-brand-500 rounded-2xl mx-auto flex items-center justify-center shadow-md group-hover:scale-110 smooth-transition">
+              <i data-lucide="heart" class="h-8 w-8"></i>
+            </div>
+            <h3 class="font-serif-kr font-bold text-xl text-brand-800">가족을 위해 타협 없는 안심 설계</h3>
+            <p class="text-sm text-brand-600 leading-relaxed font-light">
+              우리아이 간식으로 안심하고 드실 수 있도록 합성 보존제, 방부제, 인공 향료 및 쇼트닝을 전혀 사용하지 않습니다. 100% 건강하게 선별한 고품격 유기농 밀가루만을 고집합니다.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 대표 상품 3가지 소개 (Product Cards) -->
+    <section id="products" class="py-20 border-b border-brand-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center space-y-3 mb-16">
+          <span class="text-brand-500 font-bold text-sm tracking-widest uppercase">SIGNATURE COOKIES</span>
+          <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-brand-800">달콤공방 대표 수제 쿠키</h2>
+          <p class="text-sm text-brand-600 font-light">한 번 머금으면 입안 가득 맴도는 깊고 고품격 가득한 맛의 라인업을 고르고 골랐습니다.</p>
+          <div class="w-12 h-1 bg-brand-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- 카드 레이아웃 그리드 (초코칩, 말차, 솔티드 카라멜) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <!-- 카드 1: 초코칩 쿠키 -->
+          <div id="card-chocochip" class="bg-white rounded-[2.5rem] overflow-hidden border border-brand-200/50 shadow-md hover:shadow-xl smooth-transition flex flex-col justify-between group h-full">
+            <div class="relative aspect-square overflow-hidden bg-stone-100">
+              <img 
+                src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&q=80&w=600&h=600" 
+                alt="클래식 초코칩 쿠키" 
+                class="w-full h-full object-cover smooth-transition group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+              <button onclick="toggleLike('chocochip')" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/80 hover:bg-white text-red-500 shadow-md smooth-transition">
+                <i id="like-chocochip" data-lucide="heart" class="h-4.5 w-4.5"></i>
+              </button>
+              <div class="absolute top-4 left-4 px-3.5 py-1 bg-brand-500 text-white text-[10px] font-bold tracking-widest uppercase rounded-full shadow-md">
+                시그니처
+              </div>
+              <div class="absolute bottom-3 left-3 flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#겉바속촉</span>
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#벨기에초콜릿</span>
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#호두가득</span>
+              </div>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+              <div class="space-y-3 text-left">
+                <div class="flex items-baseline justify-between">
+                  <h3 class="font-serif-kr font-bold text-xl text-brand-800 tracking-tight">클래식 초코칩 쿠키</h3>
+                  <span class="text-xs text-stone-400 font-mono italic">Classic Choco Chip</span>
+                </div>
+                <p class="text-sm text-brand-600 leading-relaxed font-light">
+                  아메리칸 클래식 겉바속촉의 대명사. 최고급 벨기에산 다크초콜릿 칩과 오븐에 구워 극도로 고소해진 캘리포니아산 호두가 아낌없이 박혀 씹는 맛이 환상적입니다.
+                </p>
+                <!-- 주요 재료 상세 고지 -->
+                <div class="bg-brand-50 p-3 rounded-xl border border-brand-200/30 text-[11px] text-brand-600">
+                  <span class="font-medium text-brand-700">🥖 원재료명:</span> 프랑스산 밀가루, 벨기에 다크초콜릿 20%, 뉴질랜드 유기농 천연버터, 캘리포니아 호두
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-3 border-t border-brand-50">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] text-stone-400 block leading-none">개당 가격</span>
+                    <span class="text-lg font-bold text-brand-500">3,800원</span>
+                  </div>
+                  
+                  <!-- 실시간 개수 조절기 -->
+                  <div class="flex items-center bg-brand-50 border border-brand-200 rounded-xl p-1 shadow-sm">
+                    <button onclick="decrement('chocochip')" class="p-1 rounded-lg hover:bg-brand-200/30 text-brand-800 smooth-transition" title="수량 감소">
+                      <i data-lucide="minus" class="h-4 w-4"></i>
+                    </button>
+                    <span id="qty-chocochip" class="w-8 text-center text-sm font-bold font-mono text-brand-800">0</span>
+                    <button onclick="increment('chocochip')" class="p-1 rounded-lg hover:bg-brand-200/30 text-brand-800 smooth-transition" title="수량 증가">
+                      <i data-lucide="plus" class="h-4 w-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div id="subtotal-chocochip" class="hidden bg-brand-200/20 px-3 py-1.5 rounded-lg text-right text-xs font-semibold text-brand-700 font-mono">
+                  선택 합계: 0원
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 카드 2: 말차 화이트 쿠키 -->
+          <div id="card-matcha" class="bg-white rounded-[2.5rem] overflow-hidden border border-brand-200/50 shadow-md hover:shadow-xl smooth-transition flex flex-col justify-between group h-full">
+            <div class="relative aspect-square overflow-hidden bg-stone-100">
+              <img 
+                src="https://images.unsplash.com/photo-1530631673369-bc20fdb3228d?auto=format&fit=crop&q=80&w=600&h=600" 
+                alt="제주 말차 화이트 쿠키" 
+                class="w-full h-full object-cover smooth-transition group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+              <button onclick="toggleLike('matcha')" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/80 hover:bg-white text-red-500 shadow-md smooth-transition">
+                <i id="like-matcha" data-lucide="heart" class="h-4.5 w-4.5"></i>
+              </button>
+              <div class="absolute top-4 left-4 px-3.5 py-1 bg-brand-500 text-white text-[10px] font-bold tracking-widest uppercase rounded-full shadow-md">
+                인기 메뉴
+              </div>
+              <div class="absolute bottom-3 left-3 flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#제주유기농말차</span>
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#깔리바우트</span>
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#마카다미아</span>
+              </div>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+              <div class="space-y-3 text-left">
+                <div class="flex items-baseline justify-between">
+                  <h3 class="font-serif-kr font-bold text-xl text-brand-800 tracking-tight">제주 말차 화이트 쿠키</h3>
+                  <span class="text-xs text-stone-400 font-mono italic">Jeju Matcha White</span>
+                </div>
+                <p class="text-sm text-brand-600 leading-relaxed font-light">
+                  청정 제주의 유기농 햇차를 곱게 간 말차 가루를 아낌없이 써 깊은 쌉싸름함이 특징입니다. 여기에 우유 향이 기분 좋은 벨기에 깔리바우트 화이트 초코칩과 통 마카다미아가 가득 박혔습니다.
+                </p>
+                <!-- 주요 재료 상세 고지 -->
+                <div class="bg-brand-50 p-3 rounded-xl border border-brand-200/30 text-[11px] text-brand-600">
+                  <span class="font-medium text-brand-700">🌿 원재료명:</span> 유기농 백밀가루, 제주 차광재배 햇말차가루 8%, 벨기에 벨코라데 화이트초코, 호주 마카다미아
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-3 border-t border-brand-50">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] text-stone-400 block leading-none">개당 가격</span>
+                    <span class="text-lg font-bold text-brand-500">4,200원</span>
+                  </div>
+                  
+                  <!-- 실시간 개수 조절기 -->
+                  <div class="flex items-center bg-brand-50 border border-brand-200 rounded-xl p-1 shadow-sm">
+                    <button onclick="decrement('matcha')" class="p-1 rounded-lg hover:bg-brand-200/30 text-brand-800 smooth-transition" title="수량 감소">
+                      <i data-lucide="minus" class="h-4 w-4"></i>
+                    </button>
+                    <span id="qty-matcha" class="w-8 text-center text-sm font-bold font-mono text-brand-800">0</span>
+                    <button onclick="increment('matcha')" class="p-1 rounded-lg hover:bg-brand-200/30 text-brand-800 smooth-transition" title="수량 증가">
+                      <i data-lucide="plus" class="h-4 w-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div id="subtotal-matcha" class="hidden bg-brand-200/20 px-3 py-1.5 rounded-lg text-right text-xs font-semibold text-brand-700 font-mono">
+                  선택 합계: 0원
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 카드 3: 솔티드 카라멜 쿠키 -->
+          <div id="card-salted_caramel" class="bg-white rounded-[2.5rem] overflow-hidden border border-brand-200/50 shadow-md hover:shadow-xl smooth-transition flex flex-col justify-between group h-full">
+            <div class="relative aspect-square overflow-hidden bg-stone-100">
+              <img 
+                src="https://images.unsplash.com/photo-1558961309-dbdf71799f5a?auto=format&fit=crop&q=80&w=600&h=600" 
+                alt="솔티드 카라멜 피칸 쿠키" 
+                class="w-full h-full object-cover smooth-transition group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+              <button onclick="toggleLike('salted_caramel')" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/80 hover:bg-white text-red-500 shadow-md smooth-transition">
+                <i id="like-salted_caramel" data-lucide="heart" class="h-4.5 w-4.5"></i>
+              </button>
+              <div class="absolute top-4 left-4 px-3.5 py-1 bg-brand-500 text-white text-[10px] font-bold tracking-widest uppercase rounded-full shadow-md">
+                강력 추천
+              </div>
+              <div class="absolute bottom-3 left-3 flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#게랑드소금</span>
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#수제토피</span>
+                <span class="px-2 py-0.5 bg-brand-800/70 backdrop-blur-sm text-[10px] font-medium text-white rounded-md">#피칸토스트</span>
+              </div>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+              <div class="space-y-3 text-left">
+                <div class="flex items-baseline justify-between">
+                  <h3 class="font-serif-kr font-bold text-xl text-brand-800 tracking-tight">솔티드 카라멜 쿠키</h3>
+                  <span class="text-xs text-stone-400 font-mono italic">Salted Caramel Pecan</span>
+                </div>
+                <p class="text-sm text-brand-600 leading-relaxed font-light">
+                  달콤공방에서 10시간 이상 직접 졸여 만든 황금빛 카라멜 소스와 프랑스 게랑드산 천연 꽃소금의 완벽 단짠 케미. 깊은 단맛 끝에 스치는 소금 결정의 톡 쏘는 감칠맛이 특징입니다.
+                </p>
+                <!-- 주요 재료 상세 고지 -->
+                <div class="bg-brand-50 p-3 rounded-xl border border-brand-200/30 text-[11px] text-brand-600">
+                  <span class="font-medium text-brand-700">🧂 원재료명:</span> 유기농 백밀가루, 프랑스산 게랑드 천연토판염, 매장 수제 토피 카라멜, 고소한 고스 피칸
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-3 border-t border-brand-50">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] text-stone-400 block leading-none">개당 가격</span>
+                    <span class="text-lg font-bold text-brand-500">4,000원</span>
+                  </div>
+                  
+                  <!-- 실시간 개수 조절기 -->
+                  <div class="flex items-center bg-brand-50 border border-brand-200 rounded-xl p-1 shadow-sm">
+                    <button onclick="decrement('salted_caramel')" class="p-1 rounded-lg hover:bg-brand-200/30 text-brand-800 smooth-transition" title="수량 감소">
+                      <i data-lucide="minus" class="h-4 w-4"></i>
+                    </button>
+                    <span id="qty-salted_caramel" class="w-8 text-center text-sm font-bold font-mono text-brand-800">0</span>
+                    <button onclick="increment('salted_caramel')" class="p-1 rounded-lg hover:bg-brand-200/30 text-brand-800 smooth-transition" title="수량 증가">
+                      <i data-lucide="plus" class="h-4 w-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div id="subtotal-salted_caramel" class="hidden bg-brand-200/20 px-3 py-1.5 rounded-lg text-right text-xs font-semibold text-brand-700 font-mono">
+                  선택 합계: 0원
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. 실시간 장바구니 및 간편 주문서 작성기 (Estimator) -->
+    <section id="estimator" class="py-20 bg-brand-50/50 relative overflow-hidden">
+      <!-- 백그라운드 디자인 서클 -->
+      <div class="absolute top-0 right-0 w-80 h-80 bg-brand-200/20 rounded-full filter blur-3xl -z-10"></div>
+      <div class="absolute bottom-0 left-0 w-96 h-96 bg-brand-500/5 rounded-full filter blur-3xl -z-10"></div>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="bg-white rounded-[3rem] border border-brand-200 shadow-xl p-6 sm:p-10 md:p-12 space-y-8">
+          
+          <!-- 섹션 타이틀 -->
+          <div class="text-center space-y-2">
+            <div class="w-12 h-12 bg-brand-500/10 text-brand-500 rounded-2xl mx-auto flex items-center justify-center mb-2">
+              <i data-lucide="shopping-cart" class="h-6 w-6"></i>
+            </div>
+            <h2 class="font-serif-kr text-2xl sm:text-3xl font-bold text-brand-800">간편 주문 계산서</h2>
+            <p class="text-xs sm:text-sm text-brand-600 font-light max-w-lg mx-auto leading-normal">
+              원하시는 수량을 바로 체크하시면 포장비 및 배송비가 실시간으로 자동 계산됩니다.<br />
+              확인 후 복사하셔서 카카오톡 주문 상담 채널로 보내주시면 빠르게 예약 처리됩니다.
+            </p>
+          </div>
+
+          <!-- 실시간 집계 아이템 리스트 -->
+          <div class="space-y-4 pt-4 border-t border-brand-100">
+            
+            <!-- 초코칩 행 -->
+            <div class="flex flex-col sm:flex-row items-center justify-between p-4 rounded-2xl bg-brand-50/20 border border-transparent hover:border-brand-200 smooth-transition gap-4">
+              <div class="flex items-center gap-4 w-full sm:w-auto">
+                <img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 object-cover rounded-xl border border-brand-100" />
+                <div class="text-left">
+                  <span class="block font-semibold text-sm text-brand-800">클래식 초코칩 쿠키</span>
+                  <span class="text-xs text-stone-400 font-mono">3,800원</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between w-full sm:w-auto gap-6">
+                <!-- 플러스 마이너스 -->
+                <div class="flex items-center bg-white border border-brand-200 rounded-lg p-1 shadow-sm">
+                  <button onclick="decrement('chocochip')" class="p-1 rounded hover:bg-brand-50 text-brand-800">
+                    <i data-lucide="minus" class="h-3.5 w-3.5"></i>
+                  </button>
+                  <span id="cart-qty-chocochip" class="w-6 text-center text-xs font-bold font-mono text-brand-800">0</span>
+                  <button onclick="increment('chocochip')" class="p-1 rounded hover:bg-brand-50 text-brand-800">
+                    <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                  </button>
+                </div>
+                <span id="cart-total-chocochip" class="w-20 text-right font-mono font-bold text-sm text-brand-800">0원</span>
+              </div>
+            </div>
+
+            <!-- 말차 행 -->
+            <div class="flex flex-col sm:flex-row items-center justify-between p-4 rounded-2xl bg-brand-50/20 border border-transparent hover:border-brand-200 smooth-transition gap-4">
+              <div class="flex items-center gap-4 w-full sm:w-auto">
+                <img src="https://images.unsplash.com/photo-1530631673369-bc20fdb3228d?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 object-cover rounded-xl border border-brand-100" />
+                <div class="text-left">
+                  <span class="block font-semibold text-sm text-brand-800">제주 말차 화이트 쿠키</span>
+                  <span class="text-xs text-stone-400 font-mono">4,200원</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between w-full sm:w-auto gap-6">
+                <!-- 플러스 마이너스 -->
+                <div class="flex items-center bg-white border border-brand-200 rounded-lg p-1 shadow-sm">
+                  <button onclick="decrement('matcha')" class="p-1 rounded hover:bg-brand-50 text-brand-800">
+                    <i data-lucide="minus" class="h-3.5 w-3.5"></i>
+                  </button>
+                  <span id="cart-qty-matcha" class="w-6 text-center text-xs font-bold font-mono text-brand-800">0</span>
+                  <button onclick="increment('matcha')" class="p-1 rounded hover:bg-brand-50 text-brand-800">
+                    <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                  </button>
+                </div>
+                <span id="cart-total-matcha" class="w-20 text-right font-mono font-bold text-sm text-brand-800">0원</span>
+              </div>
+            </div>
+
+            <!-- 솔티드 카라멜 행 -->
+            <div class="flex flex-col sm:flex-row items-center justify-between p-4 rounded-2xl bg-brand-50/20 border border-transparent hover:border-brand-200 smooth-transition gap-4">
+              <div class="flex items-center gap-4 w-full sm:w-auto">
+                <img src="https://images.unsplash.com/photo-1558961309-dbdf71799f5a?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 object-cover rounded-xl border border-brand-100" />
+                <div class="text-left">
+                  <span class="block font-semibold text-sm text-brand-800">솔티드 카라멜 쿠키</span>
+                  <span class="text-xs text-stone-400 font-mono">4,000원</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between w-full sm:w-auto gap-6">
+                <!-- 플러스 마이너스 -->
+                <div class="flex items-center bg-white border border-brand-200 rounded-lg p-1 shadow-sm">
+                  <button onclick="decrement('salted_caramel')" class="p-1 rounded hover:bg-brand-50 text-brand-800">
+                    <i data-lucide="minus" class="h-3.5 w-3.5"></i>
+                  </button>
+                  <span id="cart-qty-salted_caramel" class="w-6 text-center text-xs font-bold font-mono text-brand-800">0</span>
+                  <button onclick="increment('salted_caramel')" class="p-1 rounded hover:bg-brand-50 text-brand-800">
+                    <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                  </button>
+                </div>
+                <span id="cart-total-salted_caramel" class="w-20 text-right font-mono font-bold text-sm text-brand-800">0원</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 요금 청구 내역 박스 -->
+          <div class="bg-brand-50 p-6 sm:p-8 rounded-[2rem] border border-brand-200 space-y-4">
+            
+            <!-- 쿠키 기본합계 -->
+            <div class="flex justify-between items-center text-sm text-brand-600">
+              <span class="font-light">선택한 쿠키 총액 (총 <strong id="total-qty-span" class="font-bold text-brand-500">0</strong>개)</span>
+              <span id="total-cookie-price" class="font-mono font-medium">0원</span>
+            </div>
+
+            <!-- 박스 포장비 -->
+            <div class="flex justify-between items-center text-sm text-brand-600">
+              <span class="flex items-center gap-1.5 font-light">
+                선물용 박스 포장비 
+                <span class="relative group cursor-help text-brand-500">
+                  <i data-lucide="info" class="h-4 w-4"></i>
+                  <!-- 툴팁 마크업 -->
+                  <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-brand-800 text-white text-[10px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none smooth-transition leading-relaxed z-20">
+                    🎁 <strong>4개 이상 주문 시 무료!</strong> 고급 크라프트 선물 리본 패키지에 담아 정성스럽게 보내드립니다. (4개 미만 시 개별 비닐 벌크 포장이며, 박스 희망 시 1,000원이 가산됩니다.)
+                  </span>
+                </span>
+              </span>
+              <span id="packaging-fee" class="font-mono font-medium">0원</span>
+            </div>
+
+            <!-- 배송비 -->
+            <div class="flex justify-between items-center text-sm text-brand-600">
+              <span class="flex items-center gap-1.5 font-light">
+                택배 배송비
+                <span class="relative group cursor-help text-brand-500">
+                  <i data-lucide="info" class="h-4 w-4"></i>
+                  <!-- 툴팁 마크업 -->
+                  <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-brand-800 text-white text-[10px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none smooth-transition leading-relaxed z-20">
+                    🚚 <strong>30,000원 이상 주문 시 무료 배송!</strong> 우체국 안전 택배로 매일 당일 구운 쿠키를 완충 포장해 정성스럽게 발송합니다. (미만 시 기본 배송비 3,500원)
+                  </span>
+                </span>
+              </span>
+              <span id="delivery-fee" class="font-mono font-medium">0원</span>
+            </div>
+
+            <!-- 무료 배송까지 남은 금액 게이지 팁 바 -->
+            <div id="free-delivery-tip" class="hidden p-3 bg-white border border-brand-200 rounded-xl text-center text-xs text-brand-500 font-medium">
+              💡 <span id="needed-amount" class="underline font-bold"></span>원 더 담으시면 <strong class="font-bold underline">무료 배송</strong> 혜택을 받으실 수 있어요!
+            </div>
+
+            <!-- 최종 총액 -->
+            <div class="pt-4 border-t border-brand-200/80 flex justify-between items-baseline">
+              <span class="font-serif-kr font-bold text-lg text-brand-800">최종 예상 주문액</span>
+              <span id="final-price" class="font-mono text-2xl sm:text-3xl font-bold text-brand-500">0원</span>
+            </div>
+
+          </div>
+
+          <!-- 하단 동작 제어 버튼 그룹 -->
+          <div class="space-y-4">
+            <div id="cta-action-container" class="hidden flex flex-col sm:flex-row gap-3">
+              <button 
+                onclick="resetQuantities()" 
+                class="px-6 py-4 bg-stone-100 hover:bg-stone-200 text-brand-600 rounded-2xl text-sm font-semibold smooth-transition active:scale-95 shrink-0"
+              >
+                초기화
+              </button>
+              
+              <button 
+                onclick="openOrderModal()" 
+                class="flex-1 flex items-center justify-center gap-2.5 px-8 py-4 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-md hover:shadow-xl smooth-transition transform active:scale-95"
+              >
+                <i data-lucide="message-circle" class="h-5 w-5 fill-white text-white"></i>
+                <span>주문서 양식 복사 및 상담하기</span>
+              </button>
+            </div>
+
+            <!-- 수량이 0일 때 노출되는 안내 가이드 -->
+            <div id="empty-cart-guide" class="p-5 bg-stone-50 border border-dashed border-stone-300 rounded-2xl text-center text-sm text-brand-600 font-light">
+              🍯 상단의 쿠키 목록에서 수량을 골라 담으시면 실시간 가격 계산서 및 전용 카카오톡 채널 전송용 주문서가 자동으로 완성됩니다.
+            </div>
+
+            <p class="text-[10px] sm:text-xs text-stone-400 text-center leading-normal">
+              * 주문서 양식을 카카오톡에 전송해 주시면 공방 스태프가 예약 확인 및 입금 계좌 세부 사항 정보를 즉시 개별 상담하여 확정 처리 드립니다.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 리얼 고객 리뷰 섹션 (Customer Reviews) -->
+    <section id="reviews" class="py-20 bg-white border-b border-brand-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        
+        <div class="max-w-2xl mx-auto space-y-3 mb-16">
+          <span class="text-brand-500 font-bold text-sm tracking-widest uppercase">CUSTOMER SATISFACTION</span>
+          <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-brand-800">
+            달콤공방을 사랑해 주시는 소중한 고객님들의 리얼 리뷰
+          </h2>
+          <p class="text-sm text-brand-600 font-light">매주 굽는 달콤함에 정성 어린 감동을 전해 받은 순간들입니다.</p>
+          <div class="w-12 h-1 bg-brand-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- 3개 칼럼 리뷰 그리드 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+          
+          <!-- 리뷰 1 -->
+          <div class="bg-brand-50 p-8 rounded-[2.5rem] border border-brand-200/30 flex flex-col justify-between h-full space-y-6 hover:shadow-md smooth-transition">
+            <div class="space-y-3">
+              <div class="flex text-brand-500">
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+              </div>
+              <p class="text-sm text-brand-800 font-light leading-relaxed">
+                "말차를 별로 안 좋아했는데도 제주 말차 쿠키는 유기농이라 그런지 쌉싸름함도 지나치지 않고, 마카다미아가 통째로 가득 박혀 고소한 아작거림이 너무 좋아요. 화이트 초코도 부드러워서 인생 말차쿠키가 됐어요!"
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-brand-200 rounded-full flex items-center justify-center font-bold text-xs text-brand-600">
+                M
+              </div>
+              <div>
+                <span class="block text-sm font-semibold text-brand-800">김민정 고객님</span>
+                <span class="text-[10px] text-stone-400">인스타그램 후기</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 리뷰 2 -->
+          <div class="bg-brand-50 p-8 rounded-[2.5rem] border border-brand-200/30 flex flex-col justify-between h-full space-y-6 hover:shadow-md smooth-transition">
+            <div class="space-y-3">
+              <div class="flex text-brand-500">
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+              </div>
+              <p class="text-sm text-brand-800 font-light leading-relaxed">
+                "결혼식 답례품 구움과자박스를 찾다가 달콤공방에서 50박스 예약했었어요. 고급 리본 크라프트 포장까지 서비스로 완벽하게 챙겨주셔서 하객분들께 선물하기 최고였습니다. 다들 너무 촉촉하고 맛있대요."
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-brand-200 rounded-full flex items-center justify-center font-bold text-xs text-brand-600">
+                J
+              </div>
+              <div>
+                <span class="block text-sm font-semibold text-brand-800">이지은 고객님</span>
+                <span class="text-[10px] text-stone-400">네이버 스마트스토어 리뷰</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 리뷰 3 -->
+          <div class="bg-brand-50 p-8 rounded-[2.5rem] border border-brand-200/30 flex flex-col justify-between h-full space-y-6 hover:shadow-md smooth-transition">
+            <div class="space-y-3">
+              <div class="flex text-brand-500">
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+                <i data-lucide="star" class="h-4 w-4 fill-brand-500"></i>
+              </div>
+              <p class="text-sm text-brand-800 font-light leading-relaxed">
+                "솔티드 카라멜 쿠키 진짜 미쳤습니다. 수제 카라멜의 달큼함에 프랑스 게랑드 천연 꽃소금이 윗부분에 살포시 얹어져서 첫 입은 짭짤하고 속은 진짜 달달하니 피칸 식감이랑 미친 콜라보예요. 매번 시켜먹습니다."
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-brand-200 rounded-full flex items-center justify-center font-bold text-xs text-brand-600">
+                H
+              </div>
+              <div>
+                <span class="block text-sm font-semibold text-brand-800">황성현 고객님</span>
+                <span class="text-[10px] text-stone-400">단골 방문 후기</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 7. FAQ 섹션 (아코디언 개폐형) -->
+    <section id="faq" class="py-20 border-b border-brand-200">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        
+        <div class="text-center space-y-3 mb-16">
+          <span class="text-brand-500 font-bold text-sm tracking-widest uppercase">FAQ</span>
+          <h2 class="font-serif-kr text-3xl font-bold text-brand-800">자주 묻는 질문</h2>
+          <p class="text-sm text-brand-600 font-light">달콤공방 수제 쿠키의 보관, 대량 주문 및 택배에 관한 안내 사항</p>
+          <div class="w-12 h-1 bg-brand-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="space-y-4">
+          
+          <!-- 질문 1 -->
+          <div class="bg-white rounded-2xl border border-brand-200/60 overflow-hidden shadow-sm">
+            <button onclick="toggleFaq(1)" class="w-full text-left p-6 flex justify-between items-center hover:bg-brand-50/50 smooth-transition">
+              <span class="font-medium text-brand-800 text-sm sm:text-base pr-4">Q. 쿠키의 유통기한과 더욱 맛있게 즐기는 보관 방법은 무엇인가요?</span>
+              <i id="faq-icon-1" data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-stone-400 smooth-transition"></i>
+            </button>
+            <div id="faq-ans-1" class="hidden border-t border-brand-50 bg-white p-6 text-sm text-brand-600 whitespace-pre-line leading-relaxed font-light">
+              달콤공방의 모든 제품은 보존료나 인공 방부제가 일절 첨가되지 않았습니다.
+              • 실온(서늘하고 직사광선을 피한 곳): 밀봉 상태로 3일까지 보관 권장
+              • 냉동: 지퍼백 등에 완벽 밀봉 시 최대 2주 보관 권장
+              
+              <strong>💡 공방장의 팁:</strong> 냉동실에서 꺼내어 실온에 15분 정도 둔 자연해동 상태에서 우유나 커피와 먹으면 한결 꾸덕하고 부드럽습니다. 에어프라이어나 오븐에 160도 2-3분 혹은 전자레인지에 15초 정도 살짝 돌려 한 김 식히시면 갓 구운 바삭하고 쫀득한 풍미를 느끼실 수 있습니다.
+            </div>
+          </div>
+
+          <!-- 질문 2 -->
+          <div class="bg-white rounded-2xl border border-brand-200/60 overflow-hidden shadow-sm">
+            <button onclick="toggleFaq(2)" class="w-full text-left p-6 flex justify-between items-center hover:bg-brand-50/50 smooth-transition">
+              <span class="font-medium text-brand-800 text-sm sm:text-base pr-4">Q. 결혼식 답례품이나 기업 세미나 단체 예약 및 맞춤형 제작도 되나요?</span>
+              <i id="faq-icon-2" data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-stone-400 smooth-transition"></i>
+            </button>
+            <div id="faq-ans-2" class="hidden border-t border-brand-50 bg-white p-6 text-sm text-brand-600 whitespace-pre-line leading-relaxed font-light">
+              네, 대단히 인기가 높은 편입니다. 결혼식 답례품, 돌잔치, 어린이집 및 회사 세미나 등의 용도로 맞춤 포장이 가능합니다. 
+              수량과 희망 단가, 예산 범위에 따라 1구 포장, 2구 박스, 4구 프리미엄 기프트 박스 세트 등으로 구성을 조절해 드리며, 요청 시 특별한 감사 스티커 제작 부착 및 감사 카드 동봉 서비스도 무상 대행해 드립니다. 수작업 스케줄 조정을 위해 수령 희망 기준 최소 3~5일 전 상담 전송을 마쳐주시기를 권고 드립니다.
+            </div>
+          </div>
+
+          <!-- 질문 3 -->
+          <div class="bg-white rounded-2xl border border-brand-200/60 overflow-hidden shadow-sm">
+            <button onclick="toggleFaq(3)" class="w-full text-left p-6 flex justify-between items-center hover:bg-brand-50/50 smooth-transition">
+              <span class="font-medium text-brand-800 text-sm sm:text-base pr-4">Q. 전국 택배 배송 시 쿠키가 망가지거나 깨지지는 않나요?</span>
+              <i id="faq-icon-3" data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-stone-400 smooth-transition"></i>
+            </button>
+            <div id="faq-ans-3" class="hidden border-t border-brand-50 bg-white p-6 text-sm text-brand-600 whitespace-pre-line leading-relaxed font-light">
+              저희는 안전하고 정확도가 높은 우체국 택배만을 선정하여 발송하고 있습니다.
+              달콤공방만의 다중 보온/보완 에어캡 개별 낱개 포장을 도입하여 택배 충격 완충 처리에 절대적인 정성을 다하고 있으므로 훼손 위험이 극도로 적습니다. 오븐에서 갓 나와 정교하게 식힌 최상의 쿠키들을 꼼꼼하게 다뤄 배송 박스에 담고 있으니 파손 걱정은 내려놓으셔도 좋습니다!
+            </div>
+          </div>
+
+          <!-- 질문 4 -->
+          <div class="bg-white rounded-2xl border border-brand-200/60 overflow-hidden shadow-sm">
+            <button onclick="toggleFaq(4)" class="w-full text-left p-6 flex justify-between items-center hover:bg-brand-50/50 smooth-transition">
+              <span class="font-medium text-brand-800 text-sm sm:text-base pr-4">Q. 카카오톡 채널로 주문할 때 절차가 구체적으로 어떻게 되나요?</span>
+              <i id="faq-icon-4" data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-stone-400 smooth-transition"></i>
+            </button>
+            <div id="faq-ans-4" class="hidden border-t border-brand-50 bg-white p-6 text-sm text-brand-600 whitespace-pre-line leading-relaxed font-light">
+              매우 직관적입니다.
+              1) 본 랜딩페이지 상단 대표 메뉴 혹은 '간편 주문 계산서'에서 마음에 드는 쿠키 수량을 선택합니다.
+              2) 실시간 예상 요금을 확인한 뒤 하단 '주문서 양식 복사 및 상담하기'를 클릭합니다.
+              3) 복사 확인 팝업이 뜨면 주문 메시지 형식이 자동으로 클립보드에 담기며 카카오톡 상담 채널로 자동 연결됩니다.
+              4) 채팅창에 복사한 주문서를 간편히 붙여넣어(Ctrl+V) 전송해주시면 담당 스태프가 입금 및 픽업/배송에 필요한 상세한 안내를 드리며 확정 예약에 이르게 됩니다.
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8. 매장 정보 및 오시는 길 (Bottom Information) -->
+    <section id="location" class="py-20 bg-white border-b border-brand-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          
+          <!-- 매장 기본 안내 및 운영시간 -->
+          <div class="space-y-8 text-left">
+            <div class="space-y-3">
+              <span class="text-brand-500 font-bold text-sm tracking-widest uppercase">STORE DETAIL</span>
+              <h2 class="font-serif-kr text-3xl font-bold text-brand-800">달콤공방 쇼룸 및 베이킹룸</h2>
+              <p class="text-sm text-brand-600 font-light">
+                달콤공방은 아늑하고 깨끗한 작업장과 갓 구운 쿠키를 테이크아웃할 수 있는 깔끔한 시식 쇼룸을 보유하고 있습니다. 향긋한 베이킹 냄새가 맞이하는 매장으로 놀러오세요.
+              </p>
+            </div>
+
+            <!-- 디테일 인포 블록 리스트 -->
+            <div class="space-y-4">
+              
+              <!-- 운영시간 -->
+              <div class="flex items-start gap-4">
+                <div class="p-3 bg-brand-50 rounded-xl text-brand-500 shrink-0">
+                  <i data-lucide="clock" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <span class="block font-semibold text-sm text-brand-800">쇼룸 운영 시간</span>
+                  <span class="text-sm text-brand-600 font-light">월요일 ~ 금요일 11:00 ~ 19:00</span>
+                  <span class="block text-xs text-red-500 font-medium mt-1">* 주말(토,일) 및 공휴일 휴무. 반죽 소진 시 조기 마감합니다.</span>
+                </div>
+              </div>
+
+              <!-- 연락처 -->
+              <div class="flex items-start gap-4">
+                <div class="p-3 bg-brand-50 rounded-xl text-brand-500 shrink-0">
+                  <i data-lucide="phone" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <span class="block font-semibold text-sm text-brand-800">대표 예약 전화</span>
+                  <span class="text-sm text-brand-600 font-mono font-light">010-1234-5678 (또는 카카오톡 '달콤공방' 채널 24시간 문의 가능)</span>
+                </div>
+              </div>
+
+              <!-- 오시는 주소 -->
+              <div class="flex items-start gap-4">
+                <div class="p-3 bg-brand-50 rounded-xl text-brand-500 shrink-0">
+                  <i data-lucide="map-pin" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <span class="block font-semibold text-sm text-brand-800">오시는 주소</span>
+                  <span class="text-sm text-brand-600 font-light">서울특별시 마포구 달콤로 88, 1층 달콤공방</span>
+                  <span class="block text-xs text-stone-400 mt-1">합정역 5번 출구 도보 5분 거리 / 주차 공간 2대 지원</span>
+                </div>
+              </div>
+
+              <!-- 인스타그램 -->
+              <div class="flex items-start gap-4">
+                <div class="p-3 bg-brand-50 rounded-xl text-brand-500 shrink-0">
+                  <i data-lucide="instagram" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <span class="block font-semibold text-sm text-brand-800">인스타그램</span>
+                  <a href="https://instagram.com/dalkom_gongbang_virtual" target="_blank" class="text-sm text-brand-500 font-light hover:underline">
+                    @dalkom_gongbang_virtual
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 우측: 모형 지도 일러스트레이션 (디자인의 품격을 높이는 수려한 지도 플레이스홀더) -->
+          <div class="relative w-full aspect-video sm:aspect-square max-h-[380px] bg-brand-50 rounded-[2.5rem] border border-brand-200 overflow-hidden flex flex-col justify-between p-6 shadow-inner text-left">
+            <div class="absolute inset-0 bg-[#EEDBC5]/25 opacity-40"></div>
+            
+            <div class="relative z-10 flex justify-between items-start">
+              <span class="px-3 py-1 bg-white border border-brand-200 text-xs font-semibold text-brand-600 rounded-lg shadow-sm">Map View</span>
+              <span class="text-[10px] text-brand-400 font-mono">MAPO GU, SEOUL</span>
+            </div>
+
+            <!-- 미니 지도의 핵심 랜드마크 마커들 시각화 -->
+            <div class="relative z-10 my-auto flex flex-col items-center justify-center space-y-4">
+              <!-- 합정역 마커 -->
+              <div class="absolute left-1/4 top-1/4 flex items-center gap-1 bg-white px-2 py-1 rounded-full border border-stone-200 shadow-sm text-[10px] text-stone-500 font-medium">
+                <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                <span>합정역 (2, 6호선)</span>
+              </div>
+              
+              <!-- 중간 도로 느낌의 가로 세로 안내 점선 -->
+              <div class="w-full h-0.5 border-t-2 border-dashed border-brand-300/40 my-2"></div>
+              
+              <!-- 달콤공방 마커 (핀) -->
+              <div class="flex flex-col items-center animate-bounce-slow">
+                <div class="bg-brand-500 text-white p-3 rounded-full shadow-lg border-2 border-white">
+                  <i data-lucide="cookie" class="h-6 w-6"></i>
+                </div>
+                <div class="bg-white px-3 py-1.5 rounded-xl border border-brand-200 shadow-md text-xs font-bold text-brand-800 mt-1.5 text-center">
+                  달콤공방 쇼룸
+                </div>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex justify-between items-center bg-white/80 p-3 rounded-2xl border border-brand-200/50 backdrop-blur-sm">
+              <span class="text-xs text-brand-700 font-medium font-serif-kr">달콤로 88 1층 (주차 가능)</span>
+              <a href="https://map.naver.com" target="_blank" class="text-[10px] bg-brand-500 hover:bg-brand-600 text-white font-bold py-1.5 px-3 rounded-lg smooth-transition">지도 크게 보기</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. 푸터 (Footer) -->
+    <footer class="bg-brand-800 text-brand-100 py-12 border-t border-brand-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+        
+        <!-- 푸터 로고 -->
+        <div class="flex items-center justify-center space-x-2">
+          <div class="p-2 bg-brand-500 rounded-lg text-white">
+            <i data-lucide="cookie" class="h-5 w-5"></i>
+          </div>
+          <span class="font-serif-kr font-bold text-xl tracking-wider text-white">달콤공방</span>
+        </div>
+
+        <!-- 주소 및 상호명 정보 -->
+        <p class="text-xs text-brand-300 max-w-xl mx-auto leading-relaxed font-light">
+          상호명: 달콤공방 | 대표자: 김달콤 | 사업자등록번호: 123-45-67890 | 통신판매업신고: 제 2026-서울마포-1234호<br />
+          소재지: 서울특별시 마포구 달콤로 88, 1층 달콤공방 | 대표 문의처: 010-1234-5678<br />
+          Copyright &copy; 2026 달콤공방. All rights reserved.
+        </p>
+
+        <!-- 소셜 링크 아이콘 -->
+        <div class="flex justify-center space-x-6 text-brand-300 pt-2">
+          <a href="https://instagram.com/dalkom_gongbang_virtual" target="_blank" class="hover:text-white smooth-transition" title="인스타그램 바로가기">
+            <i data-lucide="instagram" class="h-5 w-5"></i>
+          </a>
+          <a href="tel:010-1234-5678" class="hover:text-white smooth-transition" title="전화 연결">
+            <i data-lucide="phone" class="h-5 w-5"></i>
+          </a>
+          <a href="https://pf.kakao.com" target="_blank" class="hover:text-white smooth-transition" title="카카오톡 친구 추가">
+            <i data-lucide="message-circle" class="h-5 w-5"></i>
+          </a>
+        </div>
+
+      </div>
+    </footer>
+
+
+    <!-- 10. 카카오톡 주문 상담용 모달 다이얼로그 (Order Details Modal) -->
+    <div id="order-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <!-- 배경 오버레이 그레이 아웃 -->
+      <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-[#4A3423]/70 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="closeOrderModal()"></div>
+
+        <!-- 모달 내용 정렬 편의 홀더 -->
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+        <!-- 실제 모달 박스 -->
+        <div class="inline-block align-bottom bg-white rounded-[2.5rem] text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-brand-200">
+          
+          <div class="bg-white px-6 pt-6 pb-4 sm:p-8 sm:pb-4">
+            <div class="sm:flex sm:items-start">
+              
+              <!-- 쇼핑 아이콘 뱃지 -->
+              <div class="mx-auto shrink-0 flex items-center justify-center h-12 w-12 rounded-2xl bg-brand-100 text-brand-500 sm:mx-0 sm:h-10 sm:w-10">
+                <i data-lucide="message-circle" class="h-5 w-5 fill-brand-500 text-brand-500"></i>
+              </div>
+
+              <!-- 주문 세부 정보 타이틀 -->
+              <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full space-y-4">
+                <div>
+                  <h3 class="text-lg leading-6 font-bold font-serif-kr text-brand-800" id="modal-title">
+                    주문서가 자동으로 복사되었습니다!
+                  </h3>
+                  <p class="text-xs text-brand-500 mt-1 font-light leading-normal">
+                    아래 복사된 전용 주문서 텍스트를 카카오톡 대화창에 간편히 <strong>붙여넣기(Ctrl+V / 오래 누르고 붙여넣기)</strong> 하셔서 전송해 주세요.
+                  </p>
+                </div>
+
+                <!-- 텍스트 복사 영역 가시화 -->
+                <div class="relative">
+                  <textarea id="order-summary-textarea" readonly rows="10" class="w-full text-xs font-mono p-4 bg-brand-50 border border-brand-200 rounded-2xl text-brand-800 leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-brand-500"></textarea>
+                  
+                  <!-- 복사하기 덮개 버튼 -->
+                  <button onclick="copyToClipboardInModal()" class="absolute bottom-3 right-3 flex items-center gap-1 px-3 py-1.5 bg-white border border-brand-200 text-brand-600 rounded-xl text-[10px] font-bold shadow-sm hover:bg-brand-50 smooth-transition">
+                    <i id="modal-copy-icon" data-lucide="copy" class="h-3.5 w-3.5"></i>
+                    <span id="modal-copy-text">주문서 재복사</span>
+                  </button>
+                </div>
+
+                <!-- 성공 안내 토스트 -->
+                <div id="copy-success-toast" class="hidden text-center text-xs text-green-600 bg-green-50 p-2.5 rounded-xl border border-green-200 font-medium">
+                  🎉 클립보드 복사 성공! 카카오톡 창에서 편하게 붙여넣으실 수 있습니다.
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 모달 액션 버튼 그룹 -->
+          <div class="bg-brand-50 px-6 py-4 sm:px-8 sm:flex sm:flex-row-reverse gap-2">
+            <button 
+              type="button" 
+              onclick="redirectToKakaotalk()"
+              class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-5 py-2.5 bg-brand-500 text-white text-xs sm:text-sm font-bold hover:bg-brand-600 smooth-transition sm:w-auto"
+            >
+              카카오톡 주문창 열기
+            </button>
+            <button 
+              type="button" 
+              onclick="closeOrderModal()"
+              class="mt-3 w-full inline-flex justify-center rounded-xl border border-stone-300 shadow-sm px-5 py-2.5 bg-white text-stone-700 text-xs sm:text-sm font-semibold hover:bg-stone-50 smooth-transition sm:mt-0 sm:w-auto"
+            >
+              닫기
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== INTERACTIVE JAVASCRIPT ENGINE ==================== -->
+    <script>
+      // 1. 상태 데이터 모델 설계
+      const cookiePrices = {
+        chocochip: 3800,
+        matcha: 4200,
+        salted_caramel: 4000
+      };
+
+      const cookieNames = {
+        chocochip: "클래식 초코칩 쿠키",
+        matcha: "제주 말차 화이트 쿠키",
+        salted_caramel: "솔티드 카라멜 쿠키"
+      };
+
+      let quantities = {
+        chocochip: 0,
+        matcha: 0,
+        salted_caramel: 0
+      };
+
+      let likedState = {
+        chocochip: false,
+        matcha: false,
+        salted_caramel: false
+      };
+
+      // 2. 수량 증감 제어 및 UI 바인딩 함수
+      function increment(id) {
+        if (quantities[id] >= 30) return; // 한 번에 최대 30개까지 구매 제한
+        quantities[id]++;
+        updateUI();
+      }
+
+      function decrement(id) {
+        if (quantities[id] <= 0) return;
+        quantities[id]--;
+        updateUI();
+      }
+
+      function resetQuantities() {
+        quantities = { chocochip: 0, matcha: 0, salted_caramel: 0 };
+        updateUI();
+      }
+
+      function toggleLike(id) {
+        likedState[id] = !likedState[id];
+        const heartIcon = document.getElementById(`like-${id}`);
+        if (heartIcon) {
+          if (likedState[id]) {
+            heartIcon.classList.add('fill-red-500', 'text-red-500', 'scale-125');
+          } else {
+            heartIcon.classList.remove('fill-red-500', 'text-red-500', 'scale-125');
+          }
+        }
+      }
+
+      // FAQ 아코디언 개폐
+      function toggleFaq(index) {
+        const ans = document.getElementById(`faq-ans-${index}`);
+        const icon = document.getElementById(`faq-icon-${index}`);
+        
+        if (ans && icon) {
+          const isHidden = ans.classList.contains('hidden');
+          
+          // 전체 닫기 (아코디언 단일 개폐 효과)
+          for (let i = 1; i <= 4; i++) {
+            document.getElementById(`faq-ans-${i}`).classList.add('hidden');
+            const otherIcon = document.getElementById(`faq-icon-${i}`);
+            if (otherIcon) {
+              otherIcon.setAttribute('data-lucide', 'chevron-down');
+            }
+          }
+
+          if (isHidden) {
+            ans.classList.remove('hidden');
+            icon.setAttribute('data-lucide', 'chevron-up');
+          }
+          lucide.createIcons();
+        }
+      }
+
+      // 3. 실시간 UI 동기화 핵심 엔진
+      function updateUI() {
+        let totalQty = 0;
+        let totalCookieCost = 0;
+
+        // 개별 상품 카드 UI 업데이트
+        Object.keys(quantities).forEach(id => {
+          const qty = quantities[id];
+          totalQty += qty;
+          totalCookieCost += qty * cookiePrices[id];
+
+          // 카드 내부 수량 디스플레이 갱신
+          const cardQty = document.getElementById(`qty-${id}`);
+          if (cardQty) cardQty.innerText = qty;
+
+          // 계산서 내부 수량 디스플레이 갱신
+          const cartQty = document.getElementById(`cart-qty-${id}`);
+          if (cartQty) cartQty.innerText = qty;
+
+          // 카드 개별 합계 영역
+          const subtotal = document.getElementById(`subtotal-${id}`);
+          if (subtotal) {
+            if (qty > 0) {
+              subtotal.classList.remove('hidden');
+              subtotal.innerText = `선택 합계: ${(qty * cookiePrices[id]).toLocaleString()}원`;
+            } else {
+              subtotal.classList.add('hidden');
+            }
+          }
+
+          // 계산서 내부 행별 합계
+          const cartTotal = document.getElementById(`cart-total-${id}`);
+          if (cartTotal) {
+            cartTotal.innerText = `${(qty * cookiePrices[id]).toLocaleString()}원`;
+          }
+        });
+
+        // 헤더 장바구니 뱃지 제어
+        const navBadge = document.getElementById('nav-cart-badge');
+        if (navBadge) {
+          if (totalQty > 0) {
+            navBadge.classList.remove('hidden');
+            navBadge.innerText = totalQty;
+          } else {
+            navBadge.classList.add('hidden');
+          }
+        }
+
+        // 포장비 연산: 4개 미만 시 선물 박스비 1,000원 적용, 0개면 0원, 4개 이상 무료
+        let packagingFee = 0;
+        if (totalQty > 0 && totalQty < 4) {
+          packagingFee = 1000;
+        }
+
+        // 배송비 연산: 쿠키 금액 30,000원 이상 시 무료, 0원이면 0원, 미만 시 3,500원
+        let deliveryFee = 0;
+        if (totalCookieCost > 0 && totalCookieCost < 30000) {
+          deliveryFee = 3500;
+        }
+
+        const finalAmount = totalCookieCost + packagingFee + deliveryFee;
+
+        // 계산서 요약 박스 디스플레이 갱신
+        document.getElementById('total-qty-span').innerText = totalQty;
+        document.getElementById('total-cookie-price').innerText = `${totalCookieCost.toLocaleString()}원`;
+        document.getElementById('packaging-fee').innerText = totalQty === 0 ? "0원" : (packagingFee === 0 ? "무료 (4개 이상)" : `+${packagingFee.toLocaleString()}원`);
+        document.getElementById('delivery-fee').innerText = totalCookieCost === 0 ? "0원" : (deliveryFee === 0 ? "무료 배송" : `+${deliveryFee.toLocaleString()}원`);
+        document.getElementById('final-price').innerText = `${finalAmount.toLocaleString()}원`;
+
+        // 무료배송 팁 알리미 바 노출 여부
+        const deliveryTipBar = document.getElementById('free-delivery-tip');
+        const neededAmountSpan = document.getElementById('needed-amount');
+        if (totalCookieCost > 0 && totalCookieCost < 30000) {
+          deliveryTipBar.classList.remove('hidden');
+          neededAmountSpan.innerText = (30000 - totalCookieCost).toLocaleString();
+        } else {
+          deliveryTipBar.classList.add('hidden');
+        }
+
+        // 제어 버튼 가시화 토글
+        const emptyCartGuide = document.getElementById('empty-cart-guide');
+        const ctaActionContainer = document.getElementById('cta-action-container');
+        if (totalQty > 0) {
+          emptyCartGuide.classList.add('hidden');
+          ctaActionContainer.classList.remove('hidden');
+        } else {
+          emptyCartGuide.classList.remove('hidden');
+          ctaActionContainer.classList.add('hidden');
+        }
+
+        // 아이콘 리프레시 실행 (플러스, 마이너스 등 갱신)
+        lucide.createIcons();
+      }
+
+      // 4. 주문서 텍스트 세그먼트 빌드
+      function buildOrderSummaryText() {
+        let text = `[달콤공방 수제 쿠키 주문서]\n`;
+        text += `--------------------------\n`;
+        let totalQty = 0;
+        let totalCost = 0;
+
+        Object.keys(quantities).forEach(id => {
+          const qty = quantities[id];
+          if (qty > 0) {
+            totalQty += qty;
+            totalCost += qty * cookiePrices[id];
+            text += `- ${cookieNames[id]}: ${qty}개 (${(qty * cookiePrices[id]).toLocaleString()}원)\n`;
+          }
+        });
+
+        text += `--------------------------\n`;
+        text += `쿠키 합계: ${totalCost.toLocaleString()}원\n`;
+        
+        let packagingFee = (totalQty > 0 && totalQty < 4) ? 1000 : 0;
+        text += `포장 패키징: ${totalQty === 0 ? "0원" : (packagingFee === 0 ? "무료 선물 패키징" : `+${packagingFee.toLocaleString()}원`)}\n`;
+        
+        let deliveryFee = (totalCost >= 30000 || totalCost === 0) ? 0 : 3500;
+        text += `우체국 배송비: ${deliveryFee === 0 ? "무료 배송" : `+${deliveryFee.toLocaleString()}원`}\n`;
+        
+        const finalAmount = totalCost + packagingFee + deliveryFee;
+        text += `최종 총 예상액: ${finalAmount.toLocaleString()}원\n\n`;
+        
+        text += `* 예약 구매자 성함: \n`;
+        text += `* 비상 연락처: \n`;
+        text += `* 배송 수령 주소: \n`;
+        text += `* 기타 상세 요망 사항: \n`;
+        text += `--------------------------\n`;
+        text += `달콤공방 카카오톡 상담 채널 pf.kakao.com/_dalkom_gongbang_virtual 에 붙여넣어 주시면 감사드리겠습니다.`;
+        return text;
+      }
+
+      // 5. 모달 및 클립보드 복사 엔진
+      function openOrderModal() {
+        const modal = document.getElementById('order-modal');
+        const textarea = document.getElementById('order-summary-textarea');
+        if (modal && textarea) {
+          // 주문 메시지 업데이트 및 인젝션
+          const orderText = buildOrderSummaryText();
+          textarea.value = orderText;
+          modal.classList.remove('hidden');
+
+          // 자동 복사 실행
+          navigator.clipboard.writeText(orderText).then(() => {
+            const toast = document.getElementById('copy-success-toast');
+            if (toast) {
+              toast.classList.remove('hidden');
+              setTimeout(() => toast.classList.add('hidden'), 3500);
+            }
+          }).catch(err => {
+            console.error("클립보드 자동 복사에 일시적으로 실패했습니다. 버튼을 통해 수동 복사 가능합니다.", err);
+          });
+        }
+      }
+
+      function closeOrderModal() {
+        const modal = document.getElementById('order-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function copyToClipboardInModal() {
+        const textarea = document.getElementById('order-summary-textarea');
+        if (textarea) {
+          textarea.select();
+          textarea.setSelectionRange(0, 99999); // 모바일 기기 커버리지
+          navigator.clipboard.writeText(textarea.value).then(() => {
+            const copyIcon = document.getElementById('modal-copy-icon');
+            const copyText = document.getElementById('modal-copy-text');
+            if (copyIcon && copyText) {
+              copyText.innerText = "복사 완료!";
+              copyIcon.setAttribute('data-lucide', 'check');
+              lucide.createIcons();
+              setTimeout(() => {
+                copyText.innerText = "주문서 재복사";
+                copyIcon.setAttribute('data-lucide', 'copy');
+                lucide.createIcons();
+              }, 2000);
+            }
+          });
+        }
+      }
+
+      function redirectToKakaotalk() {
+        // 실제 카카오톡 플러스친구 연결 시뮬레이션용 가상 채널 링크
+        window.open("https://pf.kakao.com/_dalkom_gongbang_virtual", "_blank", "noopener,noreferrer");
+      }
+
+      // 앱 최초 마운트 시 아이콘 렌더링
+      document.addEventListener("DOMContentLoaded", function() {
+        lucide.createIcons();
+      });
+    </script>
   </body>
 </html>
-
