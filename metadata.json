@@ -1,0 +1,6 @@
+{
+  "name": "달콤공방",
+  "description": "수제 쿠키 전문점 '달콤공방'의 따뜻하고 달콤한 감성 랜딩 페이지",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
